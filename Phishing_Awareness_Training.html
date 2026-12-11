@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phishing Awareness Training | Rajesh Jillella</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f6f5ef;
+  --white: #fffefa;
+  --ink: #19251e;
+  --muted: #4d6054;
+  --line: #d6ded3;
+  --green: #155440;
+  --deep: #102e24;
+  --lime: #d4f38a;
+  --warn: #793a25;
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+.wrap { width: min(1160px, calc(100% - 64px)); margin-inline: auto; }
+header { border-bottom: 1px solid var(--line); background: var(--white); }
+.top, footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; }
+.top { min-height: 68px; padding-block: 9px; }
+.brand { display: flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: .095em; font-size: .76rem; font-weight: 800; }
+.mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--deep); background: var(--lime); font-size: 17px; }
+.meta, small { color: var(--muted); }
+.meta { font-size: .83rem; }
+.skip { position: fixed; top: 10px; left: 10px; z-index: 10; transform: translateY(-150%); }
+.skip:focus { transform: none; }
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center;
+  min-height: 442px; margin: 28px 0 16px; padding: clamp(26px, 5.1vw, 68px);
+  gap: clamp(28px, 5vw, 65px); border-radius: 24px; overflow: hidden;
+  background: radial-gradient(ellipse at 86% 42%, #27634b 0, transparent 64%), var(--deep);
+  color: #f4f8ee;
+}
+.hero-copy { min-width: 0; }
+.hero h1 { font-size: clamp(2.55rem, 6.1vw, 5.3rem); line-height: .99; letter-spacing: -.074em; margin: 13px 0 19px; }
+.hero p { max-width: 45ch; color: #dfebdf; margin: 0 0 23px; }
+.eyebrow { text-transform: uppercase; font: 750 .72rem/1.5 ui-monospace, Consolas, monospace; letter-spacing: .11em; }
+.eyebrow { color: var(--lime); }
+.art {
+  position: relative; display: grid; align-content: center; min-height: 280px; width: 100%; padding: 13px;
+  isolation: isolate;
+  background-image: linear-gradient(#bae3bc1a 1px, transparent 1px), linear-gradient(90deg, #bae3bc1a 1px, transparent 1px);
+  background-size: 22px 22px; border-radius: 14px;
+}
+.art::before { content: ""; position: absolute; inset: 12% 9%; border: 1px dashed #b5e8bc5c; border-radius: 50%; transform: rotate(-15deg); z-index: -1; }
+.art-window { width: min(100%, 360px); margin-inline: auto; border-radius: 15px; border: 1px solid #ecf5d0; color: var(--ink); background: #f8f9ed; box-shadow: 0 22px 45px #051b1559; transform: rotate(-5deg); }
+.art-bar { display: flex; align-items: center; gap: 6px; background: #e5edd8; border-radius: 14px 14px 0 0; padding: 11px 15px; font: 750 .69rem ui-monospace, monospace; letter-spacing: .09em; }
+.art-bar span { width: 7px; height: 7px; background: #466a51; border-radius: 50%; }
+.art-bar b { margin-left: auto; }
+.art-body { padding: 19px 17px 21px; }
+.art-body > b { display: block; font-size: clamp(.96rem, 1.8vw, 1.25rem); line-height: 1.18; margin-bottom: 10px; }
+.art-address { background: #f6e3d5; color: #753722; border-radius: 7px; padding: 8px; display: block; overflow-wrap: anywhere; }
+.art-alert { position: absolute; right: 1%; bottom: 10%; padding: 7px 11px; border-radius: 9px; color: var(--deep); background: var(--lime); font-weight: 800; font-size: .76rem; box-shadow: 0 6px 18px #051b1559; transform: rotate(4deg); }
+nav { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; margin: 0 0 23px; padding: 10px 0; background: var(--paper); overflow-x: auto; scrollbar-width: thin; }
+a { color: var(--green); text-underline-offset: 3px; }
+nav a, .button, button {
+  min-height: 44px; display: inline-flex; justify-content: center; align-items: center; gap: 8px;
+  font: inherit; font-weight: 730; line-height: 1.25; border: 1px solid var(--line); border-radius: 9px;
+  padding: 9px 14px; background: var(--white); color: var(--ink); cursor: pointer; text-decoration: none;
+}
+nav a { font-size: .85rem; white-space: nowrap; flex: 1 0 auto; }
+nav a[aria-current="location"] { background: #e0ecd9; border-color: #8ba88c; color: var(--deep); }
+:is(nav a, button, .button):hover { border-color: var(--green); background: #e5efde; color: var(--deep); }
+.primary { background: var(--lime); color: var(--deep); border-color: #aecd65; }
+:focus-visible { outline: 3px solid #a35028; outline-offset: 3px; }
+.hero :focus-visible { outline-color: var(--lime); outline-offset: 5px; }
+main { padding-bottom: 14px; }
+section { scroll-margin-top: 80px; margin: 0 0 20px; padding: clamp(20px, 3.3vw, 38px); border: 1px solid var(--line); border-radius: 19px; background: var(--white); }
+h2 { font-size: clamp(1.72rem, 4.25vw, 2.84rem); line-height: 1.08; margin: 0 0 10px; letter-spacing: -.055em; }
+h3 { font-size: 1.14rem; line-height: 1.3; margin: 0 0 8px; letter-spacing: -.015em; }
+p { margin: 0 0 12px; }
+p:last-child, ul:last-child { margin-bottom: 0; }
+.lead { max-width: 78ch; color: var(--muted); margin-bottom: 20px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.grid > * { min-width: 0; }
+.box, .mock { border: 1px solid var(--line); border-radius: 13px; background: #f7f8f1; }
+.box { padding: 16px 18px; }
+.box p, .box li { color: var(--muted); }
+.box strong, .mock strong { color: var(--ink); }
+.mock { overflow: hidden; }
+.mock-head { padding: 10px 15px; color: var(--deep); background: #e6eddf; font-size: .81rem; font-weight: 780; }
+.mock-body { padding: 16px; }
+code { font: .9em ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.address { display: block; padding: 9px 11px; background: #e9efe2; border: 1px solid #d6e0d0; border-radius: 7px; margin: 0 0 12px; }
+.lookalike .address { background: #f7e8dd; border-color: #ecd6c6; }
+.notice { padding: 12px 14px; margin-top: 15px; color: #674324; background: #fff0da; border-radius: 8px; border-left: 3px solid #ba723a; }
+details { border-top: 1px solid var(--line); }
+details:first-of-type { border-top: 0; }
+details p { margin: 0 0 11px; padding-left: 18px; color: var(--muted); }
+summary { cursor: pointer; font-weight: 700; min-height: 44px; padding: 10px 4px; }
+.clue { padding: 7px 0; }
+.clue button { min-height: 44px; padding: 6px 10px; font-size: .82rem; }
+.clue button[aria-pressed="true"] { background: #e0ecd9; border-color: #8ba88c; }
+.clue span { display: block; margin-top: 5px; }
+.clue-help { font-size: .87rem; color: var(--muted); margin-bottom: 7px; }
+.steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-bottom: 14px; }
+.steps .box { background: #e8efdf; }
+.steps h3 { color: var(--green); }
+ul { padding-left: 20px; }
+li + li { margin-top: 6px; }
+.quiz-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; align-items: center; margin-bottom: 8px; font-size: .9rem; }
+#quiz-app { background: #edf2e8; }
+progress { display: block; width: 100%; accent-color: var(--green); height: 12px; margin: 0 0 18px; }
+fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+legend { font-size: 1.15rem; font-weight: 750; line-height: 1.35; margin: 0 0 12px; padding: 0; }
+.option { display: flex; gap: 11px; align-items: baseline; min-height: 46px; padding: 10px 12px; margin: 0 0 7px; background: var(--white); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.option:has(input:checked) { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
+.option input { accent-color: var(--green); flex: none; }
+.quiz-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.feedback { color: var(--muted); margin-top: 12px; }
+.feedback:empty { display: none; }
+.feedback strong { color: var(--green); }
+.feedback[data-state="incorrect"] strong, #site-feedback[data-state="incorrect"] { color: var(--warn); }
+#site-feedback[data-state="correct"] { color: var(--green); }
+.challenge { margin-top: 15px; }
+.challenge form { margin-top: 8px; }
+.challenge .option { overflow-wrap: anywhere; }
+.resource-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+#review { margin: 14px 0; }
+#review details { background: var(--white); border: 1px solid var(--line); padding-inline: 10px; border-radius: 8px; margin-top: 6px; }
+footer { padding: 7px 0 25px; color: var(--muted); font-size: .88rem; }
+[hidden] { display: none !important; }
+@media (max-width: 820px) {
+  .wrap { width: calc(100% - 40px); }
+  .hero { min-height: 350px; }
+  .art { min-height: 215px; }
+  .art-body { padding: 13px 10px 16px; }
+}
+@media (max-width: 650px) {
+  .wrap { width: calc(100% - 28px); }
+  .grid, .steps, .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero { margin-top: 15px; gap: 13px; padding: 24px; border-radius: 18px; }
+  .hero h1 { font-size: clamp(2.5rem, 9vw, 3.8rem); }
+  .hero p { margin-bottom: 16px; }
+  .art { min-height: 175px; padding: 12px 9px; }
+  .art-window { width: min(92%, 320px); }
+  nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; margin-bottom: 14px; }
+  nav a { white-space: normal; text-align: center; padding: 7px 4px; font-size: .76rem; }
+  section { scroll-margin-top: 124px; border-radius: 15px; padding: 18px; }
+  .steps { gap: 8px; }
+}
+@media (max-width: 360px) {
+  .top { gap: 4px; }
+  .hero, section { padding: 15px; }
+  .hero h1 { font-size: clamp(2.12rem, 10vw, 2.5rem); }
+  .box, .mock-body { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  nav, .art, .hero .button, .skip, #site-challenge, #quiz { display: none; }
+  .wrap { width: 100%; }
+  .hero { display: block; min-height: 0; padding: 16px; background: white; color: black; border: 1px solid #ccc; }
+  .hero h1 { font-size: 32px; }
+  .hero p, .eyebrow { color: #222; }
+  section { break-inside: avoid; }
+}
+</style>
+</head>
+<body id="top">
+<a class="skip button" href="#email">Skip to training</a>
+<header>
+  <div class="wrap top">
+    <div class="brand"><span class="mark" aria-hidden="true">✓</span> Security Awareness</div>
+    <span class="meta">Internship Task 2 · Rajesh Jillella</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Interactive training · About 10 minutes</span>
+      <h1>Phishing Awareness Training</h1>
+      <p>Read a suspicious email, inspect a fake sign-in page, and practise what to do when something feels off.</p>
+      <a class="button primary" href="#email">Start training <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div class="art-window">
+        <div class="art-bar"><span></span><span></span><span></span><b>MESSAGE PREVIEW</b></div>
+        <div class="art-body">
+          <b>Action required on your payroll account</b>
+          <code class="art-address">notice@benefits-review.example</code>
+        </div>
+      </div>
+      <div class="art-alert">! &nbsp; Check the sender</div>
+    </div>
+  </div>
+  <nav aria-label="Training sections">
+    <a href="#email">Suspicious email</a><a href="#websites">Fake websites</a><a href="#tactics">Social tactics</a><a href="#incidents">Real incidents</a><a href="#response">How to respond</a><a href="#quiz">Take the quiz</a>
+  </nav>
+
+  <section id="email" aria-labelledby="email-title">
+    <h2 id="email-title">Spot the suspicious email</h2>
+    <p class="lead">Phishing uses deceptive messages or calls to get you to share information, send money, or open something harmful. Inspect this payroll email to see what should make you pause.</p>
+    <div class="grid">
+      <article class="mock" aria-label="Fictional sample email">
+        <div class="mock-head">Inbox sample · Fictional</div>
+        <div class="mock-body">
+          <h3>Action required on your payroll account</h3>
+          <div class="clue"><button type="button" data-clue="sender-clue" hidden>Inspect sender</button>
+            <span><strong>From</strong> Northstar Payroll &lt;<code>notice@benefits-review.example</code>&gt;<br><strong>Reply-to</strong> <code>case@helpdesk-mail.example</code></span>
+          </div>
+          <div class="clue"><button type="button" data-clue="pressure-clue" hidden>Inspect message</button>
+            <span>Please confirm your payroll profile within 30 minutes to avoid a delay in your next payment.</span>
+          </div>
+          <div class="clue"><button type="button" data-clue="link-clue" hidden>Inspect link</button>
+            <span><strong>Displayed button</strong> Review payroll profile<br><strong>Link destination</strong> <code>payroll-check.example/verify</code></span>
+          </div>
+          <div class="clue"><button type="button" data-clue="attachment-clue" hidden>Inspect attachment</button>
+            <span><strong>Attachment</strong> <code>Payroll_Adjustment.zip</code></span>
+          </div>
+        </div>
+      </article>
+      <div class="box">
+        <h3>Clue inspector</h3>
+        <p id="clue-progress" class="clue-help" role="status" hidden></p>
+        <details id="sender-clue"><summary>Sender and reply address</summary><p>The display name looks familiar. Both addresses differ from the known company domain, <code>northstar.example</code>. Address checks help even when the message looks polished.</p></details>
+        <details id="pressure-clue"><summary>Deadline and consequence</summary><p>The 30-minute window and threat of delayed pay create pressure to act before checking.</p></details>
+        <details id="link-clue"><summary>Link destination</summary><p>The label describes a task. The destination is a different domain. On desktop, hovering can reveal a link preview. If you are unsure on mobile, skip the link and open the official app.</p></details>
+        <details id="attachment-clue"><summary>Unexpected attachment</summary><p>An unexpected ZIP archive is another reason to stop. Confirm the request through known payroll contact details before opening it.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="websites" aria-labelledby="websites-title">
+    <h2 id="websites-title">Read the address before signing in</h2>
+    <p class="lead">Look at the hostname in the browser’s address bar. For these examples, the organization’s known domain is <code>northstar.example</code>.</p>
+    <div class="grid">
+      <article class="mock">
+        <div class="mock-head">Known portal in this exercise</div>
+        <div class="mock-body">
+          <code class="address">https://login.<strong>northstar.example</strong>/signin</code>
+          <p>The registered domain is <code>northstar.example</code>. <code>login</code> is its subdomain. Open the portal from a trusted bookmark or the official app.</p>
+        </div>
+      </article>
+      <article class="mock lookalike">
+        <div class="mock-head">Suspicious lookalike in this exercise</div>
+        <div class="mock-body">
+          <code class="address">https://northstar.<strong>verify-center.example</strong>/signin</code>
+          <p>The registered domain is <code>verify-center.example</code>. The company name appears only in a subdomain. Leave the page and report the original message.</p>
+        </div>
+      </article>
+    </div>
+    <p class="notice"><strong>HTTPS encrypts the connection.</strong> A lookalike site can have HTTPS too. A familiar logo or polished sign-in screen is easy to copy.</p>
+    <div id="site-challenge" class="box challenge" hidden>
+      <h3>Try it: Which address belongs to Northstar?</h3>
+      <p>Use the known domain <code>northstar.example</code>. All three example addresses use HTTPS.</p>
+      <form id="site-form">
+        <fieldset>
+          <legend>Choose the company address</legend>
+          <label class="option"><input type="radio" name="site" value="secure"><code>https://northstar.example.secure-mail.example/signin</code></label>
+          <label class="option"><input type="radio" name="site" value="company"><code>https://sso.northstar.example/signin</code></label>
+          <label class="option"><input type="radio" name="site" value="similar"><code>https://north-star.example/signin</code></label>
+        </fieldset>
+        <div class="quiz-buttons"><button type="submit">Check address</button></div>
+        <p id="site-feedback" class="feedback" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="tactics" aria-labelledby="tactics-title">
+    <h2 id="tactics-title">Recognize social engineering</h2>
+    <p class="lead">Social engineering uses trust, pressure, or curiosity to influence a decision. It can arrive by email, text (smishing), voice call (vishing), or QR code.</p>
+    <div class="grid">
+      <article class="box"><h3>Authority and secrecy</h3><p>A supposed manager asks you to buy gift cards and keep the request private. Check independently with the manager through the staff directory.</p></article>
+      <article class="box"><h3>Urgency and fear</h3><p>A message says your account will close today. Open the service through a trusted bookmark or app to check for real alerts.</p></article>
+      <article class="box"><h3>Curiosity or reward</h3><p>An unexpected voucher or shared file gives you a reason to open a link. Check with the purported sender on a known channel.</p></article>
+      <article class="box"><h3>Personalization and familiarity</h3><p>A message names your team or a real supplier. Attackers can use genuine details or compromised accounts in targeted phishing. Confirm unusual requests independently.</p></article>
+    </div>
+  </section>
+
+  <section id="incidents" aria-labelledby="incidents-title">
+    <h2 id="incidents-title">Two real incidents</h2>
+    <div class="grid">
+      <article class="box">
+        <h3>Twilio · SMS phishing, 2022</h3>
+        <p>Attackers sent texts impersonating Twilio’s IT team. They obtained some employee credentials and accessed certain data belonging to about 209 customers, according to Twilio.</p>
+        <p><strong>What to do:</strong> Confirm unexpected login or password notices through your usual IT portal. Deny and report sign-in prompts you did not initiate.</p>
+        <a href="https://investors.twilio.com/static-files/8d583371-4797-43cd-be6e-4f27e6db5c67#page=59" target="_blank" rel="noopener noreferrer">Source — Twilio’s SEC filing</a>
+      </article>
+      <article class="box">
+        <h3>Vendor impersonation · FBI case, 2020</h3>
+        <p>In a case the FBI reported in 2020, criminals used phishing and vendor impersonation to redirect payments. Two companies wired more than $120 million to fraudulent accounts.</p>
+        <p><strong>What to do:</strong> Pause changes to bank details until you call the vendor at the number already on file and follow your payment approval process.</p>
+        <a href="https://www.fbi.gov/news/stories/ringleader-of-business-email-compromise-scheme-sentenced-012820" target="_blank" rel="noopener noreferrer">Source — FBI case report</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="response" aria-labelledby="response-title">
+    <h2 id="response-title">Pause, verify, report</h2>
+    <div class="steps">
+      <article class="box"><h3>Pause</h3><p>Leave suspicious links, attachments and QR codes unopened. Keep passwords, one-time passwords (OTPs), and recovery codes private.</p></article>
+      <article class="box"><h3>Verify</h3><p>Use a trusted bookmark, official app, or a phone number you already know. Confirm sensitive requests through a separate channel.</p></article>
+      <article class="box"><h3>Report</h3><p>Use your mail client’s Report Phishing action or your organization’s official IT or security channel. Follow their instructions for preserving the message.</p></article>
+    </div>
+    <div class="grid">
+      <article class="box">
+        <h3>If you already interacted</h3>
+        <ul>
+          <li><strong>Clicked, opened, or approved a prompt:</strong> Report promptly. Share the time and what you did with IT or security, and follow their device or account instructions.</li>
+          <li><strong>Entered a password:</strong> Report immediately. Use the official portal from a trusted device to change it, and tell IT if you reused it or approved an MFA request.</li>
+          <li><strong>Sent money or card details:</strong> Contact your bank through an official channel right away and inform your workplace security or finance team if work was involved.</li>
+        </ul>
+      </article>
+      <article class="box">
+        <h3>Reduce your risk</h3>
+        <ul>
+          <li>Use unique passwords and an approved password manager.</li>
+          <li>Enable multifactor authentication (MFA). Use phishing-resistant passkeys or security keys where supported.</li>
+          <li>Keep your browser and devices updated. Verify new payment details through established approval channels.</li>
+        </ul>
+        <p class="resource-links"><a href="https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams" target="_blank" rel="noopener noreferrer">FTC phishing guidance</a><a href="https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf" target="_blank" rel="noopener noreferrer">CISA guidance on MFA</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="quiz" aria-labelledby="quiz-title">
+    <h2 id="quiz-title">Test your judgment</h2>
+    <p class="lead">Choose one answer per scenario. Get feedback after each answer and a score at the end.</p>
+    <noscript><p class="notice">Enable JavaScript in your browser to take the quiz.</p></noscript>
+    <div id="quiz-app" class="box" hidden>
+      <div class="quiz-top"><strong id="quiz-position"></strong><span id="quiz-score"></span></div>
+      <progress id="quiz-progress" aria-label="Questions answered"></progress>
+      <form id="quiz-form">
+        <fieldset id="quiz-options">
+          <legend id="question" tabindex="-1"></legend>
+          <div id="choices"></div>
+        </fieldset>
+        <div id="feedback" class="feedback" role="status"></div>
+        <div class="quiz-buttons">
+          <button id="check" class="primary" type="submit">Check answer</button>
+          <button id="next" type="button" hidden>Next question</button>
+        </div>
+      </form>
+      <div id="result" hidden>
+        <h3 id="result-title" tabindex="-1"></h3>
+        <p id="result-message"></p>
+        <div id="review" aria-label="Answer review"></div>
+        <button id="restart" type="button">Retake quiz</button>
+      </div>
+    </div>
+  </section>
+  <footer><span>Phishing Awareness Training · Rajesh Jillella</span><a href="#top">Back to top ↑</a></footer>
+</main>
+
+<script>
+"use strict";
+
+const questions = [
+  {
+    prompt: "Payroll says your salary will be delayed unless you open an unexpected ZIP. What should you do?",
+    choices: ["Open it because payroll is time sensitive.", "Contact payroll through the staff directory and report the email.", "Reply to the sender and ask if the attachment is safe."],
+    correct: 1,
+    feedback: "An unexpected attachment and the deadline are reasons to pause. The staff directory gives you an independent way to reach payroll."
+  },
+  {
+    prompt: "The known company domain is northstar.example. What is the registered domain in https://northstar.verify-center.example/signin?",
+    choices: ["northstar.example", "northstar.verify-center.example", "verify-center.example"],
+    correct: 2,
+    feedback: "In this example, northstar is a subdomain of verify-center.example. HTTPS does not make it the official company portal."
+  },
+  {
+    prompt: "Your manager supposedly asks for gift cards and says to keep it confidential. Which tactic is most apparent?",
+    choices: ["Authority and secrecy", "Curiosity and a reward", "A routine password reset"],
+    correct: 0,
+    feedback: "The request borrows the manager’s authority and discourages you from checking. Confirm it using a known contact method."
+  },
+  {
+    prompt: "A regular vendor emails new bank details for an invoice due today. What should you do before making the payment?",
+    choices: ["Call the number in the email footer.", "Call the vendor at the number already on file and follow your approval process.", "Pay because the email is part of an existing thread."],
+    correct: 1,
+    feedback: "Even a familiar thread can be compromised. A previously verified number and the normal approval process protect against payment redirection."
+  },
+  {
+    prompt: "You get several sign-in approval prompts while you are away from your computer. What is the best response?",
+    choices: ["Approve one so the prompts stop.", "Read the approval code to anyone who calls from IT.", "Deny the prompts and report them through the official IT channel."],
+    correct: 2,
+    feedback: "Unexpected MFA prompts can follow a password compromise. Deny them and report them so IT can investigate."
+  },
+  {
+    prompt: "You already entered your work password on a suspicious site. What should you do now?",
+    choices: ["Report immediately and change the password through the official portal from a trusted device.", "Wait to see whether someone signs in.", "Delete the message and keep using the same password."],
+    correct: 0,
+    feedback: "Early reporting helps IT contain the incident. Changing the password through a verified portal limits further use of the exposed password."
+  }
+];
+
+const byId = (id) => document.getElementById(id);
+const app = byId("quiz-app");
+const form = byId("quiz-form");
+const fieldset = byId("quiz-options");
+const choices = byId("choices");
+const feedback = byId("feedback");
+const progress = byId("quiz-progress");
+const check = byId("check");
+const next = byId("next");
+const result = byId("result");
+
+let index = 0;
+let score = 0;
+const responses = [];
+
+progress.max = questions.length;
+
+function updateStats(answered) {
+  byId("quiz-score").textContent = "Score " + score + " / " + questions.length;
+  progress.value = answered;
+  byId("quiz-position").textContent = "Question " + (index + 1) + " of " + questions.length;
+}
+
+function renderQuestion() {
+  const question = questions[index];
+  updateStats(index);
+  byId("question").textContent = question.prompt;
+  choices.replaceChildren();
+  question.choices.forEach((choice, choiceIndex) => {
+    const label = document.createElement("label");
+    label.className = "option";
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "answer";
+    radio.value = choiceIndex;
+    const wording = document.createElement("span");
+    wording.textContent = choice;
+    label.append(radio, wording);
+    choices.append(label);
+  });
+  fieldset.disabled = false;
+  feedback.replaceChildren();
+  delete feedback.dataset.state;
+  check.hidden = false;
+  next.hidden = true;
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (fieldset.disabled) return;
+
+  const answer = form.querySelector("input:checked");
+  if (!answer) {
+    feedback.textContent = "Choose an answer to continue.";
+    choices.querySelector("input").focus();
+    return;
+  }
+
+  const question = questions[index];
+  const selected = Number(answer.value);
+  const isCorrect = selected === question.correct;
+  responses.push(selected);
+  score += Number(isCorrect);
+  updateStats(index + 1);
+
+  const heading = document.createElement("strong");
+  heading.textContent = isCorrect ? "Correct. " : "Best answer: " + question.choices[question.correct] + " ";
+  feedback.dataset.state = isCorrect ? "correct" : "incorrect";
+  feedback.replaceChildren(heading, document.createTextNode(question.feedback));
+  fieldset.disabled = true;
+  check.hidden = true;
+  next.hidden = false;
+  next.textContent = index + 1 === questions.length ? "See my score" : "Next question";
+  next.focus();
+});
+
+next.addEventListener("click", () => {
+  if (index + 1 < questions.length) {
+    index += 1;
+    renderQuestion();
+    byId("question").focus();
+    return;
+  }
+
+  form.hidden = true;
+  result.hidden = false;
+  byId("quiz-position").textContent = "Quiz complete";
+  const title = byId("result-title");
+  title.textContent = "You scored " + score + " out of " + questions.length;
+  byId("result-message").textContent = score === questions.length
+    ? "You identified the safest action in all six scenarios."
+    : "Review the lesson sections and retake the quiz to practise the scenarios you missed.";
+  renderReview();
+  title.focus();
+});
+
+byId("restart").addEventListener("click", () => {
+  index = 0;
+  score = 0;
+  responses.length = 0;
+  result.hidden = true;
+  form.hidden = false;
+  renderQuestion();
+  byId("question").focus();
+});
+
+function renderReview() {
+  const review = byId("review");
+  review.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Review your answers";
+  review.append(heading);
+
+  questions.forEach((question, questionIndex) => {
+    const correct = responses[questionIndex] === question.correct;
+    const item = document.createElement("details");
+    item.open = !correct;
+    const summary = document.createElement("summary");
+    summary.textContent = (correct ? "Correct — " : "Review — ") + question.prompt;
+    const selection = document.createElement("p");
+    selection.textContent = "You chose: " + question.choices[responses[questionIndex]];
+    const explanation = document.createElement("p");
+    explanation.textContent = "Best answer: " + question.choices[question.correct] + " " + question.feedback;
+    item.append(summary, selection, explanation);
+    review.append(item);
+  });
+}
+
+const clueProgress = byId("clue-progress");
+const clueButtons = Array.from(document.querySelectorAll("[data-clue]"));
+const inspected = new Set();
+
+function updateClues() {
+  clueProgress.textContent = inspected.size + " of " + clueButtons.length + " clues inspected.";
+}
+
+clueButtons.forEach((button) => {
+  const key = button.dataset.clue;
+  const detail = byId(key);
+  const summary = detail.querySelector("summary");
+  button.setAttribute("aria-controls", key);
+  button.setAttribute("aria-pressed", "false");
+  button.hidden = false;
+
+  detail.addEventListener("toggle", () => {
+    button.setAttribute("aria-pressed", String(detail.open));
+    if (detail.open) inspected.add(key);
+    updateClues();
+  });
+
+  button.addEventListener("click", () => {
+    detail.open = !detail.open;
+    if (detail.open) summary.focus();
+  });
+});
+updateClues();
+clueProgress.hidden = false;
+
+const siteForm = byId("site-form");
+const siteFeedback = byId("site-feedback");
+const siteAnswers = {
+  secure: "The registered domain is secure-mail.example. The Northstar name is in the subdomain.",
+  company: "Correct. The registered domain is northstar.example. The sso label is a subdomain.",
+  similar: "The hyphen changes the registered domain to north-star.example. It is a different domain."
+};
+
+siteForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const selected = siteForm.querySelector("input:checked");
+  if (!selected) {
+    siteFeedback.textContent = "Choose an address to continue.";
+    siteForm.querySelector("input").focus();
+    return;
+  }
+  siteFeedback.textContent = siteAnswers[selected.value];
+  siteFeedback.dataset.state = selected.value === "company" ? "correct" : "incorrect";
+});
+byId("site-challenge").hidden = false;
+
+const lessonLinks = Array.from(document.querySelectorAll("nav a"));
+function markActiveLesson() {
+  const current = lessonLinks.reduce((active, link) => {
+    return byId(link.hash.slice(1)).getBoundingClientRect().top <= 130 ? link : active;
+  }, null);
+  lessonLinks.forEach((link) => {
+    if (link === current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+window.addEventListener("scroll", markActiveLesson, {passive: true});
+window.addEventListener("resize", markActiveLesson);
+markActiveLesson();
+
+renderQuestion();
+app.hidden = false;
+</script>
+</body>
+</html>
